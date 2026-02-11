@@ -13,8 +13,8 @@ jobs:
     steps:
     - uses: actions/checkout@v4
       with:
-        submodules: true  # Fetch Hugo themes (true OR recursive)
-        fetch-depth: 0    # Fetch all history for proper blame and authoring
+        submodules: true
+        fetch-depth: 0
 
     - name: Setup Hugo
       uses: peaceiris/actions-hugo@v2
@@ -22,18 +22,23 @@ jobs:
         hugo-version: "latest"
         extended: true
 
+    - name: Check Hugo Version
+      run: hugo version
+
     - name: Build Hugo Site
       run: |
+        echo "Starting Hugo build..."
         hugo --minify --gc
-        hugo version
+        echo "Hugo build completed"
 
-    - name: Check Build Output
+    - name: Verify Build Output
       run: |
+        echo "Checking public directory..."
         ls -la public/
         if [ -f "public/index.html" ]; then
-          echo "Build successful!"
+          echo "✅ Build successful! index.html found"
         else
-          echo "Build failed - no index.html found"
+          echo "❌ Build failed - no index.html found"
           exit 1
         fi
 
@@ -45,3 +50,18 @@ jobs:
         publish_dir: ./public
         force_orphan: true
         cname: ""
+
+    - name: Debug Build Output
+      if: failure()
+      run: |
+        echo "Debug information:"
+        echo "Current directory:"
+        pwd
+        echo "Files in root:"
+        ls -la
+        echo "Files in content:"
+        ls -la content/
+        echo "Files in themes/kross:"
+        ls -la themes/kross/
+        echo "Hugo version details:"
+        hugo version
